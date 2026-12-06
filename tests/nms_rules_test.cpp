@@ -370,13 +370,15 @@ TEST_CASE("NMS options (nms.ini)") {
 
 TEST_CASE("NMS default server exclusions and explicit overrides") {
     const auto defaults = nms::read_options({}).skip_servers;
-    CHECK(defaults == std::vector<std::string>{"triune", "voidforge"});
+    CHECK(defaults == std::vector<std::string>{"triune", "voidforge", "morituri", "claudius maximus"});
     CHECK(nms::server_matches("Project Triune", "", defaults));
     CHECK(nms::server_matches("", "TRIUNE", defaults));
     CHECK(nms::server_matches("Voidforge", "", defaults));
     CHECK(nms::server_matches("Project Voidforged", "", defaults));
     CHECK(nms::server_matches("Custom profile", "VOIDFORGED", defaults));
     CHECK(nms::server_matches("", "voidforge", defaults));
+    CHECK(nms::server_matches("Project Morituri", "", defaults));
+    CHECK(nms::server_matches("Custom profile", "CLAUDIUS MAXIMUS", defaults));
     CHECK_FALSE(nms::server_matches("NMS", "NMS", defaults));
     CHECK_FALSE(nms::server_matches("Other server", "other", defaults));
     CHECK_FALSE(nms::server_matches("", "", defaults));

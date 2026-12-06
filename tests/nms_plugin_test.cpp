@@ -17,9 +17,11 @@
 #include <lua.hpp>
 
 #include "app/lua_eq.h"
+#include "core/server_profile.h"
 #include "game/server_ext_chain.h"
 #include "game/spells.h"
 #include "game/xtarget.h"
+#include "net/aa_packets.h"
 #include "net/social_packets.h"
 #include "platform/paths.h"
 #include "plugin/native_plugins.h"
@@ -239,6 +241,56 @@ TEST_CASE("NMS plugin: out until it sees an NMS server, then the patch's rules, 
     CHECK(h.chain.empty());
     CHECK_FALSE(h.bridge.has_plugin("nms"));
     CHECK_FALSE(h.command("/pets"));
+}
+
+TEST_CASE("NMS plugin: Morituri packets leave AA rank level requirements in effect") {
+    Host h;
+    auto& c = h.c();
+    using Access = net::GameConnectionTestAccess;
+    auto& ticket = Access::ticket(c);
+    ticket.server_name = "Claudius Maximus";
+    ticket.world_host = "203.0.113.7";
+    ServerProfile saved;
+    saved.id = profile_id_for_world(ticket.server_name);
+    saved.name = "Renamed profile";
+    saved.host = "login.example.test";
+    saved.port = 5998;
+    REQUIRE(save_profile(saved, h.world.dir / "servers"));
+    REQUIRE(h.plugins->load("nms"));
+
+    // Let the server's own plugin receive each shared discovery packet.
+    CHECK(h.world_in(character_sets("Tester", 0x3)));
+    CHECK(h.zone_in(nms::encode_server_auth_stats({{1, 0x3}})));
+    CHECK(h.zone_in({nms::op::ClientReport, {}}));
+    CHECK_FALSE(h.chain.aa_any_level(c));
+
+    Access::status(c).level = 20;
+    c.receive_zone_packet_for_test(net::encode(net::AAExpUpdate{0, 3, 100}));
+    game::AltAbility rank;
+    rank.id = 9001;
+    rank.group = 101;
+    rank.rank = rank.max_rank = 1;
+    rank.type = 3;
+    rank.classes = 1u << 2; // the fixture's cleric
+    rank.level_req = 20;
+    c.receive_zone_packet_for_test(net::encode_send_aa_table(rank));
+    rank.id = 9002;
+    rank.group = 102;
+    rank.level_req = 50;
+    c.receive_zone_packet_for_test(net::encode_send_aa_table(rank));
+
+    CHECK(c.aa_list(3, {}).size() == 2);
+    CHECK(c.aa_can_train(9001));
+    CHECK_FALSE(c.aa_can_train(9002));
+    game::AAFilter filter;
+    filter.trainable_only = true;
+    const auto trainable = c.aa_list(3, filter);
+    REQUIRE(trainable.size() == 1);
+    CHECK(trainable.front()->id == 9001);
+
+    Access::status(c).level = 50;
+    CHECK(c.aa_can_train(9002));
+    CHECK(c.aa_list(3, filter).size() == 2);
 }
 
 TEST_CASE("NMS plugin: the zone-in's client check, the 0x140f report and the cast spoof") {
