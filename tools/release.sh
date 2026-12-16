@@ -11,7 +11,7 @@
 # secret half ($ADDON_KEY, default ~/.config/hailstone-release/addon-key.secret: keep it off GitHub, and keep using
 # the same one, since a player's client refuses an update signed with another key); for linux-x64, Docker and the
 # hailstone-linux-build:24.04 image (Ubuntu 24.04, so the library loads on its glibc and libstdc++); for windows-x64,
-# the client's clang-cl + xwin toolchain (its docs/ci.md "Windows builds from Linux"); for macos-arm64, a successful
+# the client's clang-cl + xwin toolchain (its docs/ci.md "Windows builds from Linux"); for macos-arm64 (MACOS=1), a successful
 # run of .github/workflows/macos.yml on the commit being released (macOS libraries cannot be built from Linux:
 # gh workflow run macos.yml -R $SOURCE_REPO, after pushing it), which gh downloads. $JOBS caps the parallel jobs.
 set -euo pipefail
@@ -46,15 +46,23 @@ if [ -n "$(git -C "$here" status --porcelain)" ]; then
   exit 1
 fi
 
-# macos-arm64 first, so a missing run stops the release before the long builds.
-head=$(git -C "$here" rev-parse HEAD)
-run=$(gh run list -R "$SOURCE_REPO" -w macos.yml -c "$head" -s success -L 1 --json databaseId -q '.[0].databaseId')
-if [ -z "$run" ]; then
-  echo "no successful macOS arm64 run for $head: push it, then gh workflow run macos.yml -R $SOURCE_REPO" >&2
-  exit 1
+# macos-arm64 only with MACOS=1: macOS is on hold (no maintainer to test it on a real Mac), so a release has
+# Linux and Windows packages and a Mac keeps its last one. With MACOS=1 it comes first, so a missing run stops the
+# release before the long builds.
+macos=()
+if [ "${MACOS:-0}" = 1 ]; then
+  head=$(git -C "$here" rev-parse HEAD)
+  run=$(gh run list -R "$SOURCE_REPO" -w macos.yml -c "$head" -s success -L 1 --json databaseId -q '.[0].databaseId')
+  if [ -z "$run" ]; then
+    echo "no successful macOS arm64 run for $head: push it, then gh workflow run macos.yml -R $SOURCE_REPO" >&2
+    exit 1
+  fi
 fi
 rm -rf "$here/build-linux" "$here/build-windows" "$here/build-macos" "$out"
-gh run download "$run" -R "$SOURCE_REPO" -n "$NAME-macos-arm64" -D "$here/build-macos/$NAME"
+if [ "${MACOS:-0}" = 1 ]; then
+  gh run download "$run" -R "$SOURCE_REPO" -n "$NAME-macos-arm64" -D "$here/build-macos/$NAME"
+  macos=(--platform "macos-arm64=$here/build-macos/$NAME")
+fi
 
 # linux-x64, in the Ubuntu 24.04 image; the build folder belongs to the caller, not root.
 docker run --rm --cpus "$jobs" -u "$(id -u):$(id -g)" -v "$here:/src" -v "$client:/client:ro" "$image" sh -c "
@@ -69,7 +77,7 @@ cmake --build "$here/build-windows" -j "$jobs"
 
 python3 "$client/tools/make_addon.py" --name "$NAME" --kind plugin --version "$version" --caps "$CAPS" \
     --platform "linux-x64=$here/build-linux/$NAME" --platform "windows-x64=$here/build-windows/$NAME" \
-    --platform "macos-arm64=$here/build-macos/$NAME" \
+    "${macos[@]}" \
     --author "$AUTHOR" --description "$DESCRIPTION" --min-client "$MIN_CLIENT" \
     --notes "https://github.com/$RELEASE_REPO/releases/tag/$tag" --out "$out"
 "$sign" sign "$key" "$out/hailstone-addon.txt"
