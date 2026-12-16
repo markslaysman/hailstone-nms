@@ -23,7 +23,7 @@ SOURCE_REPO=projecthailstone/hailstone-nms # where the commit and its macOS run 
 RELEASE_REPO=projecthailstone/hailstone-nms
 DESCRIPTION="The NMS server's client features: personal loot, the vault, waypoints, pet commands. Off on other servers."
 AUTHOR="Project Hailstone"
-MIN_CLIENT=0.2.0-alpha # raise it when the plugin needs a newer SDK (sdk/hailstone_plugin.h) than this client has
+MIN_CLIENT=0.7.2-beta # hs, the UI files' API, is a global since 0.7.2-beta; raise it when the plugin needs a newer SDK
 
 # ---- the rest is the same for every plugin
 version=${1:?usage: tools/release.sh <version> [--publish]}
@@ -67,7 +67,7 @@ cmake -S "$here" -B "$here/build-windows" -G Ninja -DCMAKE_BUILD_TYPE=Release -D
       -DCMAKE_TOOLCHAIN_FILE="$client/cmake/toolchains/clang-cl-xwin.cmake"
 cmake --build "$here/build-windows" -j "$jobs"
 
-python3 "$client/tools/make_addon.py" --name "$NAME" --kind plugin --version "$version" --caps "$CAPS" --min-client 0.7.2-beta \
+python3 "$client/tools/make_addon.py" --name "$NAME" --kind plugin --version "$version" --caps "$CAPS" \
     --platform "linux-x64=$here/build-linux/$NAME" --platform "windows-x64=$here/build-windows/$NAME" \
     --platform "macos-arm64=$here/build-macos/$NAME" \
     --author "$AUTHOR" --description "$DESCRIPTION" --min-client "$MIN_CLIENT" \
