@@ -15,7 +15,7 @@ local pad = dofile("lib/pad.lua")
 local W = dofile("lib/window.lua")
 local AS = dofile("lib/assign.lua")
 local C = T.C
-local nms = eq.Plugin("nms")
+local nms = hs.Plugin("nms")
 
 local target = "all"
 local switchOn = true

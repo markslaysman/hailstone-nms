@@ -1,7 +1,7 @@
 -- Personal Loot: replaces this server's loot window (the NMS patch's, plugins/nms/nms_loot.h) in this UI's dialog
 -- frame: the four tabs of lib/nmsloot.lua (Loot, Rules, History, Settings), resizable. It opens when loot needs a
 -- decision and with /loot; the close box hides it. On a stock server nms.loot() is nil.
-local nms = eq.Plugin("nms") -- this plugin's functions (plugins/nms/nms_ui.cpp)
+local nms = hs.Plugin("nms") -- this plugin's functions (plugins/nms/nms_ui.cpp)
 local hud = dofile("lib/hud.lua")
 local L = dofile("lib/nmsloot.lua")
 

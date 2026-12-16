@@ -4,14 +4,14 @@
 -- with its number, "Pri" / "Sec" / "Rng" on the Proc Locker). A left click deposits the cursor's item into the slot or
 -- withdraws the slot's item (with Ctrl: one of a stack); a right click inspects an item or opens a bag's own window.
 -- Every button says the patch's "#vault_*" command (nms.vault_say). Shared by this pack's nmsvault.lua.
-local nms = eq.Plugin("nms") -- this plugin's functions (plugins/nms/nms_ui.cpp)
+local nms = hs.Plugin("nms") -- this plugin's functions (plugins/nms/nms_ui.cpp)
 local M = {}
 local C = dofile("lib/theme.lua").color
 
 local CELL = 40
 
 local function icon(id, size)
-  local tex, u0, v0, u1, v1 = eq.ItemIcon(id)
+  local tex, u0, v0, u1, v1 = hs.ItemIcon(id)
   if tex then ui.Image(tex, size, size, u0, v0, u1, v1) else ui.Dummy(size, size) end
 end
 

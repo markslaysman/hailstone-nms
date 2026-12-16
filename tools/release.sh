@@ -67,7 +67,7 @@ cmake -S "$here" -B "$here/build-windows" -G Ninja -DCMAKE_BUILD_TYPE=Release -D
       -DCMAKE_TOOLCHAIN_FILE="$client/cmake/toolchains/clang-cl-xwin.cmake"
 cmake --build "$here/build-windows" -j "$jobs"
 
-python3 "$client/tools/make_addon.py" --name "$NAME" --kind plugin --version "$version" --caps "$CAPS" \
+python3 "$client/tools/make_addon.py" --name "$NAME" --kind plugin --version "$version" --caps "$CAPS" --min-client 0.7.2-beta \
     --platform "linux-x64=$here/build-linux/$NAME" --platform "windows-x64=$here/build-windows/$NAME" \
     --platform "macos-arm64=$here/build-macos/$NAME" \
     --author "$AUTHOR" --description "$DESCRIPTION" --min-client "$MIN_CLIENT" \

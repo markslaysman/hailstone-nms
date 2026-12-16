@@ -9,7 +9,7 @@
 --   On the right Bank and Merchant, and your bags: A picks an item up to deposit (lib/exchange.lua), X puts it back.
 -- The mouse: a left click is A, a right click Y. Every button says the patch's "#vault_*" command (nms.vault_say).
 -- B hides it.
-local nms = eq.Plugin("nms") -- this plugin's functions (plugins/nms/nms_ui.cpp)
+local nms = hs.Plugin("nms") -- this plugin's functions (plugins/nms/nms_ui.cpp)
 local T = dofile("lib/theme.lua")
 local pad = dofile("lib/pad.lua")
 local W = dofile("lib/window.lua")
@@ -69,7 +69,7 @@ local function describe(v, s, where, x0, y, x1, y1)
 end
 
 ui.window(NAME, function()
-  if not eq.InGame() or not nms then return end
+  if not hs.InGame() or not nms then return end
   local v = nms.vault()
   if not v or not v.shown then
     wasShown = false

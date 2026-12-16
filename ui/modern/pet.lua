@@ -10,7 +10,7 @@ local pet = dofile("lib/pet.lua")
 local hud = dofile("lib/hud.lua")
 local T = hud.T
 local C = T.color
-local nms = eq.Plugin("nms")
+local nms = hs.Plugin("nms")
 
 local TARGETS_PER_ROW, VERBS_PER_ROW, TOGGLES_PER_ROW = 4, 4, 2
 local ROW = 26

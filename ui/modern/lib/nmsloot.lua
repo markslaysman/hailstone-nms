@@ -4,7 +4,7 @@
 -- server's, saved on the character, and the window's own, nms.loot.* in this UI's settings). The state comes from
 -- nms.loot(); the buttons send OP_PersonalLootAction (nms.loot_send) as the patch's do. Shared by the window
 -- files of this pack (nmsloot.lua).
-local nms = eq.Plugin("nms") -- this plugin's functions (plugins/nms/nms_ui.cpp)
+local nms = hs.Plugin("nms") -- this plugin's functions (plugins/nms/nms_ui.cpp)
 local M = {}
 local T = dofile("lib/theme.lua")
 local C = T.color
@@ -57,7 +57,7 @@ function M.Prefs()
 end
 
 local function icon(id, size)
-  local tex, u0, v0, u1, v1 = eq.ItemIcon(id)
+  local tex, u0, v0, u1, v1 = hs.ItemIcon(id)
   if tex then ui.Image(tex, size, size, u0, v0, u1, v1) else ui.Dummy(size, size) end
 end
 

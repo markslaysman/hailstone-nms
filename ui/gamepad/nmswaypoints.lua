@@ -3,7 +3,7 @@
 -- (LB / RB go through them too), that continent's waypoints in the middle (a locked one greyed, as the window colours
 -- it; A selects one, X travels to it), and on the right Port Group and Auto-Confirm (a click tells the server, as the
 -- window's check boxes) and Travel to Waypoint / Travel to Expedition, which close it as the patch's do.
-local nms = eq.Plugin("nms") -- this plugin's functions (plugins/nms/nms_ui.cpp)
+local nms = hs.Plugin("nms") -- this plugin's functions (plugins/nms/nms_ui.cpp)
 local T = dofile("lib/theme.lua")
 local pad = dofile("lib/pad.lua")
 local W = dofile("lib/window.lua")
@@ -55,7 +55,7 @@ end
 
 ui.window(NAME, function()
   T.frame()
-  if not eq.InGame() or not nms then
+  if not hs.InGame() or not nms then
     open = false
     return
   end

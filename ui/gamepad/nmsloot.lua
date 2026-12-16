@@ -13,7 +13,7 @@
 --             on the character) and the window's own (nms.loot.* in this pack's settings, as the other packs)
 -- The buttons send OP_PersonalLootAction (nms.loot_send) and set rules (nms.loot_rule) as the patch's do. It opens
 -- when loot needs a decision and with /loot; B hides it. On a stock server nms.loot() is nil.
-local nms = eq.Plugin("nms") -- this plugin's functions (plugins/nms/nms_ui.cpp)
+local nms = hs.Plugin("nms") -- this plugin's functions (plugins/nms/nms_ui.cpp)
 local T = dofile("lib/theme.lua")
 local pad = dofile("lib/pad.lua")
 local W = dofile("lib/window.lua")
@@ -514,10 +514,10 @@ local HINTS = {
 }
 
 ui.window(NAME, function()
-  if not eq.InGame() or not nms then return end
+  if not hs.InGame() or not nms then return end
   local s = nms.loot()
   if not s then return end
-  eq.ReplaceWindow("NmsLootWnd") -- (this window stands in for the module's own C++ one)
+  hs.ReplaceWindow("NmsLootWnd") -- (this window stands in for the module's own C++ one)
   local pr = prefs()
   if s.tab and s.tab >= 0 then page = s.tab + 1 end
   if not s.visible then

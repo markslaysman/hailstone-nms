@@ -4,7 +4,7 @@
 -- first selected), that continent's waypoints at the right with a search box (a locked one greyed, as the window
 -- colours it), the Port Group and Auto-Confirm boxes (a click tells the server, as the window's), and the travel
 -- buttons; a double click on a waypoint is its Travel. Both travel buttons close it, as the patch's do.
-local nms = eq.Plugin("nms") -- this plugin's functions (plugins/nms/nms_ui.cpp)
+local nms = hs.Plugin("nms") -- this plugin's functions (plugins/nms/nms_ui.cpp)
 local hud = dofile("lib/hud.lua")
 local T = hud.T
 local C = T.color
@@ -61,7 +61,7 @@ local function button(label, w, h, enabled, primary, tooltip)
 end
 
 ui.window("Attune the Map", function()
-  if not eq.InGame() or not nms then
+  if not hs.InGame() or not nms then
     open = false
     return
   end
