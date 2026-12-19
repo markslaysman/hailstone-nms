@@ -76,6 +76,7 @@ cmake -S "$here" -B "$here/build-windows" -G Ninja -DCMAKE_BUILD_TYPE=Release -D
 cmake --build "$here/build-windows" -j "$jobs"
 
 python3 "$client/tools/make_addon.py" --name "$NAME" --kind plugin --version "$version" --caps "$CAPS" \
+    --required-tlos none --suggested-tlos none \
     --platform "linux-x64=$here/build-linux/$NAME" --platform "windows-x64=$here/build-windows/$NAME" \
     "${macos[@]}" \
     --author "$AUTHOR" --description "$DESCRIPTION" --min-client "$MIN_CLIENT" \
