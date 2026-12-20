@@ -898,6 +898,3 @@ HAILSTONE_API const HailstoneHooks* hailstone_plugin_hooks(void) {
     hooks.list_level = h_list_level;
     return &hooks;
 }
-
-// Clients up to 0.6 ask for the hook table under its old name.
-HAILSTONE_API const HailstoneHooks* nmsc_plugin_hooks(void) { return hailstone_plugin_hooks(); }
